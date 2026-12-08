@@ -1,0 +1,16 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GnuCOBOL
+        run: sudo apt-get update && sudo apt-get install -y gnucobol
+      - name: Compiler version
+        run: cobc --version | head -1 && cobc --info | grep -i indexed
+      - name: Build and test
+        run: make test
+      - name: Diagnostics on failure
+        if: failure()
+        run: for f in tests/work/*.log; do echo "== $f"; cat "$f"; done
